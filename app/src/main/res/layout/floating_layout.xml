@@ -1,94 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:gravity="center">
 
-    <!-- MENU HUD (Muncul saat bubble di-tap) -->
+    <!-- Menu (Muncul saat robot di-tap) -->
     <LinearLayout
         android:id="@+id/menuLayout"
-        android:layout_width="wrap_content"
+        android:layout_width="280dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@drawable/neon_border"
-        android:padding="12dp"
+        android:background="#EE000000"
+        android:padding="16dp"
         android:layout_marginBottom="12dp"
         android:visibility="gone">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="AI BLUE READY"
-            android:textColor="#00FFFF"
-            android:textSize="14sp"
+            android:text="AI ASISTEN"
+            android:textColor="#00FF00"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:shadowColor="#00FFFF"
-            android:shadowDx="0"
-            android:shadowDy="0"
-            android:shadowRadius="10"
             android:layout_marginBottom="8dp"/>
 
         <ScrollView
-            android:layout_width="200dp"
-            android:layout_height="100dp"
-            android:layout_marginBottom="8dp">
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_marginBottom="12dp">
             <TextView
                 android:id="@+id/answerText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#00FFFF"
-                android:textSize="12sp"
-                android:text="Menunggu perintah..."/>
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:text="Tekan tombol di bawah untuk scan."/>
         </ScrollView>
 
         <Button
             android:id="@+id/btnAutoScan"
-            android:layout_width="200dp"
-            android:layout_height="40dp"
-            android:text="AUTO-SCAN"
-            android:textColor="#00FFFF"
-            android:backgroundTint="#222222"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="JAWAB PAKAI AI"
+            android:textColor="#000000"
+            android:backgroundTint="#00FF00"
+            android:textStyle="bold"
             android:layout_marginBottom="8dp"/>
 
         <Button
             android:id="@+id/btnGhostMode"
-            android:layout_width="200dp"
-            android:layout_height="40dp"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
             android:text="MODE TRANSPARAN"
-            android:textColor="#00FFFF"
-            android:backgroundTint="#222222"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#333333"
             android:layout_marginBottom="8dp"/>
 
         <Button
             android:id="@+id/btnClose"
-            android:layout_width="200dp"
-            android:layout_height="40dp"
-            android:text="CLOSE"
-            android:textColor="#FF3333"
-            android:backgroundTint="#222222"/>
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="TUTUP"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#FF0000"/>
     </LinearLayout>
 
-    <!-- BUBBLE BULAT (Robot Mascot) -->
-    <com.google.android.material.card.MaterialCardView
+    <!-- Robot Bulat -->
+    <FrameLayout
         android:id="@+id/mascotContainer"
         android:layout_width="70dp"
         android:layout_height="70dp"
-        app:cardCornerRadius="35dp"
-        app:cardBackgroundColor="#1A1A1A"
-        app:strokeColor="#00FFFF"
-        app:strokeWidth="2dp"
-        app:cardElevation="10dp">
+        android:background="@android:drawable/btn_default"
+        android:backgroundTint="#00FF00">
 
         <ImageView
             android:id="@+id/robotMascot"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
-            android:src="@drawable/robot_mascot"
-            android:contentDescription="AI Mascot"/>
-    </com.google.android.material.card.MaterialCardView>
+            android:src="@drawable/robot_mascot"/>
+    </FrameLayout>
 
 </LinearLayout>

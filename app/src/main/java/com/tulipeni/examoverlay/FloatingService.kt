@@ -43,6 +43,7 @@ class FloatingService : Service() {
         val btnGhostMode = floatingView.findViewById<Button>(R.id.btnGhostMode)
         val btnClose = floatingView.findViewById<Button>(R.id.btnClose)
 
+        // Posisi awal di tengah layar (biar menu nggak kepotong)
         params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -50,14 +51,12 @@ class FloatingService : Service() {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = 100
-            y = 200
+            gravity = Gravity.CENTER
         }
 
         windowManager.addView(floatingView, params)
 
-        // DRAG & TAP LOGIC (Dipasang di mascotContainer)
+        // Logika Geser (Drag) & Tap
         mascotContainer.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
             private var initialY = 0
@@ -87,7 +86,10 @@ class FloatingService : Service() {
                         return true
                     }
                     MotionEvent.ACTION_UP -> {
-                        if (!isDragging) toggleMenu() // Kalau cuma di-tap, buka menu
+                        if (!isDragging) {
+                            isMenuOpen = !isMenuOpen
+                            menuLayout.visibility = if (isMenuOpen) View.VISIBLE else View.GONE
+                        }
                         return true
                     }
                 }
@@ -95,60 +97,56 @@ class FloatingService : Service() {
             }
         })
 
-        btnAutoScan.setOnClickListener { runScan() }
-        btnGhostMode.setOnClickListener { toggleGhostMode(!isGhostMode) }
-        btnClose.setOnClickListener { stopSelf() }
-    }
+        // Tombol Scan AI
+        btnAutoScan.setOnClickListener {
+            answerText.text = "Scanning layar..."
+            scope.launch {
+                menuLayout.visibility = View.INVISIBLE
+                delay(150)
+                val bitmap: Bitmap? = withContext(Dispatchers.IO) {
+                    ScreenCaptureService.instance?.captureScreen()
+                }
+                menuLayout.visibility = View.VISIBLE
 
-    private fun runScan() {
-        answerText.text = "Scanning..."
-        scope.launch {
-            menuLayout.visibility = View.INVISIBLE
-            delay(150)
-            val bitmap: Bitmap? = withContext(Dispatchers.IO) {
-                ScreenCaptureService.instance?.captureScreen()
+                if (bitmap == null) {
+                    answerText.text = "Gagal ambil gambar layar."
+                    return@launch
+                }
+
+                val text = OcrHelper.extractText(bitmap)
+                if (text.isBlank()) {
+                    answerText.text = "Teks tidak terbaca."
+                    return@launch
+                }
+
+                answerText.text = "AI sedang berpikir..."
+                val answer = AiClient.answer(
+                    prefs.getString("apiKey", "") ?: "",
+                    prefs.getString("apiBase", "https://api.openai.com/v1") ?: "",
+                    prefs.getString("model", "gpt-4o-mini") ?: "",
+                    text
+                )
+                answerText.text = answer
             }
-            menuLayout.visibility = View.VISIBLE
-
-            if (bitmap == null) {
-                answerText.text = "Gagal capture."
-                return@launch
-            }
-
-            val text = OcrHelper.extractText(bitmap)
-            if (text.isBlank()) {
-                answerText.text = "Teks tidak terbaca."
-                return@launch
-            }
-
-            answerText.text = "AI sedang berpikir..."
-            val answer = AiClient.answer(
-                prefs.getString("apiKey", "") ?: "",
-                prefs.getString("apiBase", "https://api.openai.com/v1") ?: "",
-                prefs.getString("model", "gpt-4o-mini") ?: "",
-                text
-            )
-            answerText.text = answer
         }
-    }
 
-    private fun toggleMenu() {
-        isMenuOpen = !isMenuOpen
-        menuLayout.visibility = if (isMenuOpen) View.VISIBLE else View.GONE
-    }
-
-    fun toggleGhostMode(isGhost: Boolean) {
-        isGhostMode = isGhost
-        // Mode transparan: alpha 0.3f
-        params.alpha = if (isGhost) 0.3f else 1.0f
-        
-        if (isGhost) {
-            params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-        } else {
-            params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+        // Tombol Mode Transparan
+        btnGhostMode.setOnClickListener {
+            isGhostMode = !isGhostMode
+            params.alpha = if (isGhostMode) 0.3f else 1.0f
+            
+            if (isGhostMode) {
+                params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+            } else {
+                params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+            }
+            windowManager.updateViewLayout(floatingView, params)
         }
-        
-        windowManager.updateViewLayout(floatingView, params)
+
+        // Tombol Tutup
+        btnClose.setOnClickListener {
+            stopSelf()
+        }
     }
 
     override fun onDestroy() {
