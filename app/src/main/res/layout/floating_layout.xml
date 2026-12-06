@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center">
+
+    <LinearLayout
+        android:id="@+id/menuLayout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/neon_border"
+        android:padding="12dp"
+        android:layout_marginBottom="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="AI BLUE READY"
+            android:textColor="#00FFFF"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:shadowColor="#00FFFF"
+            android:shadowDx="0"
+            android:shadowDy="0"
+            android:shadowRadius="10"
+            android:layout_marginBottom="12dp"/>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:layout_marginBottom="8dp"
+            app:cardBackgroundColor="#111111"
+            app:cardCornerRadius="6dp">
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="8dp">
+                <TextView
+                    android:id="@+id/answerText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#00FFFF"
+                    android:textSize="12sp"
+                    android:text="Menunggu perintah..."/>
+            </ScrollView>
+        </com.google.android.material.card.MaterialCardView>
+
+        <Button
+            android:id="@+id/btnAutoScan"
+            android:layout_width="200dp"
+            android:layout_height="40dp"
+            android:text="AUTO-SCAN"
+            android:textColor="#00FFFF"
+            android:backgroundTint="#222222"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btnGhostMode"
+            android:layout_width="200dp"
+            android:layout_height="40dp"
+            android:text="GHOST MODE"
+            android:textColor="#00FFFF"
+            android:backgroundTint="#222222"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btnClose"
+            android:layout_width="200dp"
+            android:layout_height="40dp"
+            android:text="CLOSE"
+            android:textColor="#FF3333"
+            android:backgroundTint="#222222"/>
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/robotMascot"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:src="@drawable/robot_mascot"
+        android:contentDescription="AI Mascot"/>
+
+</LinearLayout>
