@@ -8,9 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.os.IBinder
 import android.view.*
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.widget.*
 import kotlinx.coroutines.*
 
 class FloatingService : Service() {
@@ -19,13 +17,16 @@ class FloatingService : Service() {
     private lateinit var floatingView: View
     private lateinit var params: WindowManager.LayoutParams
     private lateinit var menuLayout: LinearLayout
-    private lateinit var mascotContainer: View
+    private lateinit var robotLogo: ImageView
+    private lateinit var tinyDot: View
     private lateinit var answerText: TextView
     private lateinit var prefs: SharedPreferences
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     
     private var isMenuOpen = false
-    private var isGhostMode = false
+    private var isHidden = false
+    private var autoScanJob: Job? = null
+    private var isScanning = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -36,14 +37,15 @@ class FloatingService : Service() {
         floatingView = LayoutInflater.from(this).inflate(R.layout.floating_layout, null)
         
         menuLayout = floatingView.findViewById(R.id.menuLayout)
-        mascotContainer = floatingView.findViewById(R.id.mascotContainer)
+        robotLogo = floatingView.findViewById(R.id.robotLogo)
+        tinyDot = floatingView.findViewById(R.id.tinyDot)
         answerText = floatingView.findViewById(R.id.answerText)
         
-        val btnAutoScan = floatingView.findViewById<Button>(R.id.btnAutoScan)
-        val btnGhostMode = floatingView.findViewById<Button>(R.id.btnGhostMode)
+        val btnScan = floatingView.findViewById<Button>(R.id.btnScan)
         val btnClose = floatingView.findViewById<Button>(R.id.btnClose)
+        val opacitySlider = floatingView.findViewById<SeekBar>(R.id.opacitySlider)
+        val autoScanSwitch = floatingView.findViewById<Switch>(R.id.autoScanSwitch)
 
-        // Posisi awal di tengah layar (biar menu nggak kepotong)
         params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -51,13 +53,16 @@ class FloatingService : Service() {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.CENTER
+            gravity = Gravity.TOP or Gravity.START
+            x = 200
+            y = 400
         }
 
         windowManager.addView(floatingView, params)
 
-        // Logika Geser (Drag) & Tap
-        mascotContainer.setOnTouchListener(object : View.OnTouchListener {
+        // --- LOGIKA GESER & TAP (ROBOT) ---
+        var lastTapTime = 0L
+        robotLogo.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
             private var initialY = 0
             private var initialTouchX = 0f
@@ -87,8 +92,13 @@ class FloatingService : Service() {
                     }
                     MotionEvent.ACTION_UP -> {
                         if (!isDragging) {
-                            isMenuOpen = !isMenuOpen
-                            menuLayout.visibility = if (isMenuOpen) View.VISIBLE else View.GONE
+                            val currentTime = System.currentTimeMillis()
+                            if (currentTime - lastTapTime < 300) {
+                                toggleHideShow() // Double Tap
+                            } else {
+                                toggleMenu() // Single Tap
+                            }
+                            lastTapTime = currentTime
                         }
                         return true
                     }
@@ -97,56 +107,133 @@ class FloatingService : Service() {
             }
         })
 
-        // Tombol Scan AI
-        btnAutoScan.setOnClickListener {
-            answerText.text = "Scanning layar..."
-            scope.launch {
-                menuLayout.visibility = View.INVISIBLE
-                delay(150)
-                val bitmap: Bitmap? = withContext(Dispatchers.IO) {
-                    ScreenCaptureService.instance?.captureScreen()
-                }
-                menuLayout.visibility = View.VISIBLE
+        // --- LOGIKA GESER & TAP (TITIK KECIL) ---
+        var lastTapTimeDot = 0L
+        tinyDot.setOnTouchListener(object : View.OnTouchListener {
+            private var initialX = 0
+            private var initialY = 0
+            private var initialTouchX = 0f
+            private var initialTouchY = 0f
+            private var isDragging = false
 
-                if (bitmap == null) {
-                    answerText.text = "Gagal ambil gambar layar."
-                    return@launch
+            @SuppressLint("ClickableViewAccessibility")
+            override fun onTouch(v: View, event: MotionEvent): Boolean {
+                 when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        initialX = params.x
+                        initialY = params.y
+                        initialTouchX = event.rawX
+                        initialTouchY = event.rawY
+                        isDragging = false
+                        return true
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = (event.rawX - initialTouchX).toInt()
+                        val dy = (event.rawY - initialTouchY).toInt()
+                        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) isDragging = true
+                        
+                        params.x = initialX + dx
+                        params.y = initialY + dy
+                        windowManager.updateViewLayout(floatingView, params)
+                        return true
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        if (!isDragging) {
+                            val currentTime = System.currentTimeMillis()
+                            if (currentTime - lastTapTimeDot < 300) {
+                                toggleHideShow() // Double Tap
+                            }
+                            lastTapTimeDot = currentTime
+                        }
+                        return true
+                    }
                 }
-
-                val text = OcrHelper.extractText(bitmap)
-                if (text.isBlank()) {
-                    answerText.text = "Teks tidak terbaca."
-                    return@launch
-                }
-
-                answerText.text = "AI sedang berpikir..."
-                val answer = AiClient.answer(
-                    prefs.getString("apiKey", "") ?: "",
-                    prefs.getString("apiBase", "https://api.openai.com/v1") ?: "",
-                    prefs.getString("model", "gpt-4o-mini") ?: "",
-                    text
-                )
-                answerText.text = answer
+                return false
             }
-        }
+        })
 
-        // Tombol Mode Transparan
-        btnGhostMode.setOnClickListener {
-            isGhostMode = !isGhostMode
-            params.alpha = if (isGhostMode) 0.3f else 1.0f
-            
-            if (isGhostMode) {
-                params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+        // --- SLIDER TRANSPARANSI (Opacity) ---
+        opacitySlider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                params.alpha = progress / 100f
+                windowManager.updateViewLayout(floatingView, params)
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+
+        // --- AUTO SCAN SWITCH (AI Jalan Sendiri) ---
+        autoScanSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                autoScanJob = scope.launch {
+                    while (isActive) {
+                        delay(6000) // Jeda 6 detik
+                        if (!isScanning) runScan()
+                    }
+                }
             } else {
-                params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+                autoScanJob?.cancel()
             }
-            windowManager.updateViewLayout(floatingView, params)
         }
 
-        // Tombol Tutup
-        btnClose.setOnClickListener {
-            stopSelf()
+        btnScan.setOnClickListener { runScan() }
+        btnClose.setOnClickListener { stopSelf() }
+    }
+
+    private fun toggleHideShow() {
+        isHidden = !isHidden
+        if (isHidden) {
+            robotLogo.visibility = View.GONE
+            menuLayout.visibility = View.GONE
+            tinyDot.visibility = View.VISIBLE
+            isMenuOpen = false
+        } else {
+            robotLogo.visibility = View.VISIBLE
+            tinyDot.visibility = View.GONE
         }
+    }
+
+    private fun runScan() {
+        if (isScanning) return
+        isScanning = true
+        
+        answerText.text = "Memproses soal..."
+        scope.launch {
+            floatingView.visibility = View.INVISIBLE
+            delay(200)
+            val bitmap: Bitmap? = withContext(Dispatchers.IO) {
+                ScreenCaptureService.instance?.captureScreen()
+            }
+            floatingView.visibility = View.VISIBLE
+
+            if (bitmap == null) {
+                answerText.text = "Gagal capture layar."
+                isScanning = false
+                return@launch
+            }
+
+            val text = OcrHelper.extractText(bitmap)
+            if (text.isBlank()) {
+                answerText.text = "Teks tidak ditemukan."
+                isScanning = false
+                return@launch
+            }
+
+            answerText.text = "AI sedang berpikir..."
+            val answer = AiClient.answer(
+                prefs.getString("apiKey", "") ?: "",
+                prefs.getString("apiBase", "https://api.openai.com/v1") ?: "",
+                prefs.getString("model", "gpt-4o-mini") ?: "",
+                text
+            )
+            answerText.text = answer
+            isScanning = false
+        }
+    }
+
+    private fun toggleMenu() {
+        isMenuOpen = !isMenuOpen
+        menuLayout.visibility = if (isMenuOpen) View.VISIBLE else View.GONE
     }
 
     override fun onDestroy() {
