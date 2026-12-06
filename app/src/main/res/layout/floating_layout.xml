@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -11,7 +10,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@drawable/neon_border"
+        android:background="#1A1A1A"
         android:padding="12dp"
         android:layout_marginBottom="8dp"
         android:visibility="gone">
@@ -30,26 +29,18 @@
             android:shadowRadius="10"
             android:layout_marginBottom="12dp"/>
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
+        <ScrollView
+            android:layout_width="200dp"
             android:layout_height="100dp"
-            android:layout_marginBottom="8dp"
-            app:cardBackgroundColor="#111111"
-            app:cardCornerRadius="6dp">
-
-            <ScrollView
+            android:layout_marginBottom="8dp">
+            <TextView
+                android:id="@+id/answerText"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:padding="8dp">
-                <TextView
-                    android:id="@+id/answerText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="#00FFFF"
-                    android:textSize="12sp"
-                    android:text="Menunggu perintah..."/>
-            </ScrollView>
-        </com.google.android.material.card.MaterialCardView>
+                android:layout_height="wrap_content"
+                android:textColor="#00FFFF"
+                android:textSize="12sp"
+                android:text="Menunggu perintah..."/>
+        </ScrollView>
 
         <Button
             android:id="@+id/btnAutoScan"
@@ -78,6 +69,7 @@
             android:backgroundTint="#222222"/>
     </LinearLayout>
 
+    <!-- Gambar Robot -->
     <ImageView
         android:id="@+id/robotMascot"
         android:layout_width="100dp"
