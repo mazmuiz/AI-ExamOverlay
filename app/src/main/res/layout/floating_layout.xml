@@ -8,7 +8,7 @@
     <!-- HUD Menu Premium -->
     <LinearLayout
         android:id="@+id/menuLayout"
-        android:layout_width="300dp"
+        android:layout_width="220dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:background="#E6000000"
