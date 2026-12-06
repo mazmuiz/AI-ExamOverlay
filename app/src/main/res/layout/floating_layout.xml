@@ -5,13 +5,13 @@
     android:orientation="vertical"
     android:gravity="center">
 
-    <!-- Menu (Muncul saat robot di-tap) -->
+    <!-- HUD Menu Premium -->
     <LinearLayout
         android:id="@+id/menuLayout"
-        android:layout_width="280dp"
+        android:layout_width="300dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="#EE000000"
+        android:background="#E6000000"
         android:padding="16dp"
         android:layout_marginBottom="12dp"
         android:visibility="gone">
@@ -19,12 +19,12 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="AI ASISTEN"
-            android:textColor="#00FF00"
-            android:textSize="16sp"
+            android:text="AI INJECTOR ACTIVE"
+            android:textColor="#00E5FF"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:layout_marginBottom="8dp"/>
+            android:layout_marginBottom="12dp"/>
 
         <ScrollView
             android:layout_width="match_parent"
@@ -36,51 +36,64 @@
                 android:layout_height="wrap_content"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
-                android:text="Tekan tombol di bawah untuk scan."/>
+                android:text="Menunggu soal..."/>
         </ScrollView>
 
-        <Button
-            android:id="@+id/btnAutoScan"
+        <TextView
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:text="JAWAB PAKAI AI"
-            android:textColor="#000000"
-            android:backgroundTint="#00FF00"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp"/>
+            android:layout_height="wrap_content"
+            android:text="Opacity: 100%"
+            android:textColor="#00E5FF"
+            android:textSize="12sp"/>
+        
+        <!-- Slider Transparansi -->
+        <SeekBar
+            android:id="@+id/opacitySlider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:progress="100"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Switch Auto Scan -->
+        <Switch
+            android:id="@+id/autoScanSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Auto-Scan Mode"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="12dp"/>
 
         <Button
-            android:id="@+id/btnGhostMode"
+            android:id="@+id/btnScan"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:text="MODE TRANSPARAN"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#333333"
+            android:text="SCAN SEKARANG"
+            android:backgroundTint="#00E5FF"
+            android:textColor="#000000"
             android:layout_marginBottom="8dp"/>
 
         <Button
             android:id="@+id/btnClose"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="40dp"
             android:text="TUTUP"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#FF0000"/>
+            android:backgroundTint="#FF1744"
+            android:textColor="#FFFFFF"/>
     </LinearLayout>
 
-    <!-- Robot Bulat -->
-    <FrameLayout
-        android:id="@+id/mascotContainer"
-        android:layout_width="70dp"
-        android:layout_height="70dp"
-        android:background="@android:drawable/btn_default"
-        android:backgroundTint="#00FF00">
+    <!-- Logo Robot Utama -->
+    <ImageView
+        android:id="@+id/robotLogo"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:src="@drawable/robot_mascot"
+        android:background="#00000000"/>
 
-        <ImageView
-            android:id="@+id/robotMascot"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="centerCrop"
-            android:src="@drawable/robot_mascot"/>
-    </FrameLayout>
-
+    <!-- Titik Kecil (Mode Sembunyi) -->
+    <View
+        android:id="@+id/tinyDot"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/circle_bg"
+        android:visibility="gone"/>
 </LinearLayout>
