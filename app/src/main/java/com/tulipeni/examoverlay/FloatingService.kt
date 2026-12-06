@@ -162,7 +162,7 @@ class FloatingService : Service() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
-        // --- AUTO SCAN SWITCH (AI Jalan Sendiri) ---
+        // --- AUTO SCAN SWITCH ---
         autoScanSwitch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 autoScanJob = scope.launch {
@@ -175,6 +175,9 @@ class FloatingService : Service() {
                 autoScanJob?.cancel()
             }
         }
+
+        // OTOMATIS NYALAIN AUTO-SCAN PAS APLIKASI DIBUKA
+        autoScanSwitch.isChecked = true
 
         btnScan.setOnClickListener { runScan() }
         btnClose.setOnClickListener { stopSelf() }
